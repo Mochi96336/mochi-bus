@@ -60,17 +60,17 @@
     "snapshot:export-place-routing": "node scripts/transit-snapshot/export-place-routing.mjs"
   },
   "dependencies": {
-    "hono": "^4.13.7",
+    "hono": "^4.13.28",
     "leaflet": "^1.9.4"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
     "@playwright/test": "^1.63.0",
-    "@types/leaflet": "^1.9.21",
+    "@types/leaflet": "^1.9.23",
     "aws4fetch": "^1.0.20",
     "typescript": "^5.9.3",
-    "vite": "^8.3.0",
-    "vitest": "^4.1.10",
-    "wrangler": "^4.131.1"
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0"
   }
 }
