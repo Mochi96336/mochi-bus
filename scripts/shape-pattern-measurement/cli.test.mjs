@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseCli, pathsOverlap, validatePathBoundaries } from './cli.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const roots = []
 afterEach(async () => {
@@ -36,7 +37,7 @@ describe('measurement CLI path boundaries', () => {
       .rejects.toThrow(/overlap|disjoint|repository|\.tdx-measurement/)
   })
 
-  it('resolves symlinks before repository-boundary checks', async () => {
+  it.skipIf(!canCreateSymlinks)('resolves symlinks before repository-boundary checks', async () => {
     const root = await workspace()
     const outside = await mkdtemp(join(tmpdir(), 'shape-measure-outside-'))
     roots.push(outside)

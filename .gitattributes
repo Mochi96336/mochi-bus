@@ -1,0 +1,2 @@
+# 測試會逐字比對 workflow 與文件內容；Windows checkout 也必須是 LF。
+* text=auto eol=lf

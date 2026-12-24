@@ -15,6 +15,7 @@ import {
   runApplyPrVerificationPrepare,
   verifyInstanceBundleApplyPullRequest,
 } from './verify-apply-pr.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const SOURCE_SHA = 'c'.repeat(40)
 const HEAD_SHA = 'd'.repeat(40)
@@ -371,7 +372,7 @@ describe('reviewed bundle apply PR verification', () => {
     })
   })
 
-  test('rejects symlinked persisted evidence', async () => {
+  test.skipIf(!canCreateSymlinks)('rejects symlinked persisted evidence', async () => {
     await withWorkspace(async ({ cwd }) => {
       const fixture = await buildFixture(cwd)
       const directory = join(cwd, '.generated', 'verify-apply-pr', 'download', 'apply-input')

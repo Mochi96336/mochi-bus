@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { resolvePublicProbeBaseUrl } from './public-probe-origin.mjs'
 
@@ -16,7 +17,7 @@ describe('public probe origin', () => {
       site: { canonicalOrigin: 'https://bus.example' },
     }))
     expect(resolvePublicProbeBaseUrl({ cwd: '/repo', env: {}, readFile })).toBe('https://bus.example')
-    expect(readFile).toHaveBeenCalledWith('/repo/.generated/instance/instance-runtime.json', 'utf8')
+    expect(readFile).toHaveBeenCalledWith(resolve('/repo/.generated/instance/instance-runtime.json'), 'utf8')
   })
 
   it('uses the operational runtime path and retains the legacy alias as fallback', () => {
@@ -29,7 +30,7 @@ describe('public probe origin', () => {
       },
       readFile,
     })
-    expect(readFile).toHaveBeenCalledWith('/repo/generated/runtime.json', 'utf8')
+    expect(readFile).toHaveBeenCalledWith(resolve('/repo/generated/runtime.json'), 'utf8')
   })
 
   it('fails closed when a request-derived instance has no explicit public URL', () => {

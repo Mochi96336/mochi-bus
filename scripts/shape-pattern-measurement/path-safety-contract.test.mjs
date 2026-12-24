@@ -1,9 +1,10 @@
 import { mkdtemp, mkdir, rm, symlink } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it } from 'vitest'
 import { validatePathBoundaries } from './cli.mjs'
 import { prepareReportPublicationPaths, validateRunId } from './report.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const roots = []
 afterEach(async () => Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))))
@@ -23,7 +24,7 @@ describe('canonical report run IDs', () => {
 })
 
 describe('report root containment', () => {
-  it('rejects a symlink report root', async () => {
+  it.skipIf(!canCreateSymlinks)('rejects a symlink report root', async () => {
     const parent = await mkdtemp(join(tmpdir(), 'report-root-parent-'))
     const target = await mkdtemp(join(tmpdir(), 'report-root-target-'))
     roots.push(parent, target)
@@ -36,8 +37,8 @@ describe('report root containment', () => {
     const root = await mkdtemp(join(tmpdir(), 'report-safe-root-'))
     roots.push(root)
     const paths = await prepareReportPublicationPaths(root, 'safe-run')
-    expect(paths.finalDirectory.startsWith(`${resolve(root)}/`)).toBe(true)
-    expect(paths.temporaryPrefix.startsWith(`${resolve(root)}/`)).toBe(true)
+    expect(paths.finalDirectory.startsWith(`${resolve(root)}${sep}`)).toBe(true)
+    expect(paths.temporaryPrefix.startsWith(`${resolve(root)}${sep}`)).toBe(true)
   })
 })
 

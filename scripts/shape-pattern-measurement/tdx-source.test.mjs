@@ -8,6 +8,7 @@ import {
   parseRetryAfter, replayRawBundle, requestJsonWithRetry, validateManifest,
 } from './tdx-source.mjs'
 import { contentHash, stableStringify } from './util.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const roots = []
 afterEach(async () => {
@@ -71,7 +72,7 @@ describe('verified raw replay manifest', () => {
     await expect(replayRawBundle({ rawDir: root })).rejects.toThrow(/metadata|path|cache/i)
   })
 
-  it('rejects a symlink even when its content hash is valid', async () => {
+  it.skipIf(!canCreateSymlinks)('rejects a symlink even when its content hash is valid', async () => {
     const { root, manifest } = await cacheFixture()
     const entry = manifest.endpoints[0]
     const outside = join(await mkdtemp(join(tmpdir(), 'shape-measure-outside-')), 'payload.json')

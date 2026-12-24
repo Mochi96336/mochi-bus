@@ -14,6 +14,7 @@ import {
   parseInstanceBundleApplyArguments,
   writeInstanceBundleApply,
 } from './apply-bundle.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const BASE_MANIFEST = Object.freeze({
   $schema: '../config/instance.schema.json',
@@ -222,7 +223,7 @@ describe('instance reviewed bundle atomic apply', () => {
     })
   })
 
-  test('rejects symlink manifests through the freshness boundary', async () => {
+  test.skipIf(!canCreateSymlinks)('rejects symlink manifests through the freshness boundary', async () => {
     await withWorkspace(async (cwd) => {
       const artifact = await createArtifact(cwd)
       await writeFile(join(cwd, 'real.json'), `${JSON.stringify(BASE_MANIFEST, null, 2)}\n`, 'utf8')

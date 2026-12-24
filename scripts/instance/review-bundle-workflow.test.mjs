@@ -8,6 +8,7 @@ import {
   resolveInstanceBundleReviewConfig,
   runInstanceBundleReviewWorkflow,
 } from './review-bundle-workflow.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const BASE_MANIFEST = Object.freeze({
   $schema: '../config/instance.schema.json',
@@ -126,7 +127,7 @@ describe('manual instance bundle review workflow', () => {
     }
   })
 
-  test('restricts config reads to regular repository instance JSON files', async () => {
+  test.skipIf(!canCreateSymlinks)('restricts config reads to regular repository instance JSON files', async () => {
     await withWorkspace(async ({ cwd }) => {
       for (const traversal of [
         '../outside.json',

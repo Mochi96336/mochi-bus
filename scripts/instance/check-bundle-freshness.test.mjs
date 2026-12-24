@@ -15,6 +15,7 @@ import {
   readCurrentInstanceManifest,
   renderInstanceBundleFreshnessMarkdown,
 } from './check-bundle-freshness.mjs'
+import { canCreateSymlinks, isWindows } from '../test-support/platform.mjs'
 
 const BASE_MANIFEST = Object.freeze({
   $schema: '../config/instance.schema.json',
@@ -240,6 +241,8 @@ describe('instance change-bundle freshness gate', () => {
       )
       await expect(readCurrentInstanceManifest('invalid.json', { cwd })).rejects.toThrow('valid UTF-8')
 
+      // Windows 不允許覆蓋仍開啟中的檔案，這個替換攻擊無法在該平台模擬。
+      if (isWindows) return
       const replacement = join(cwd, 'replacement.json')
       await writeFile(replacement, `${JSON.stringify(BASE_MANIFEST)}\n`, 'utf8')
       await expect(readCurrentInstanceManifest('instance.json', {
@@ -249,7 +252,7 @@ describe('instance change-bundle freshness gate', () => {
     })
   })
 
-  test('rejects final symlinks and repository escapes without relying on O_NOFOLLOW', async () => {
+  test.skipIf(!canCreateSymlinks)('rejects final symlinks and repository escapes without relying on O_NOFOLLOW', async () => {
     await withWorkspace(async (cwd) => {
       await symlink(join(cwd, 'instance.json'), join(cwd, 'linked.json'))
       await expect(readCurrentInstanceManifest('linked.json', { cwd })).rejects.toThrow('symbolic link')
