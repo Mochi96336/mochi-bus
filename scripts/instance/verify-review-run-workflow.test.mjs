@@ -6,6 +6,7 @@ import {
   parseInstanceBundleReviewRunVerificationInputs,
   verifyInstanceBundleReviewRunMetadata,
 } from './verify-review-run-workflow.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const REVIEW_RUN_ID = '123456789'
 const REVIEW_RUN_ATTEMPT = '3'
@@ -94,7 +95,7 @@ describe('review workflow run identity verifier', () => {
     })
   })
 
-  test('rejects symbolic links, duplicate keys and invalid UTF-8', async () => {
+  test.skipIf(!canCreateSymlinks)('rejects symbolic links, duplicate keys and invalid UTF-8', async () => {
     await withWorkspace(async ({ cwd, metadataPath }) => {
       const target = join(cwd, '.generated', 'target.json')
       await writeMetadata(target)

@@ -21,7 +21,9 @@ npx playwright install   # 第一次要先裝瀏覽器
 npm run test:e2e
 ```
 
-`test:e2e` 沒有進 `npm run check` / CI(瀏覽器安裝成本目前選擇不攤進每次 push)，但改到 `/setup` 或地圖互動邏輯時請手動跑一次。
+`test:e2e` 沒有進 `npm run check`；PR 改到 `src/`、`web/`、`public/` 等瀏覽器相關路徑時，CI 會另外跑互動流程與 Linux 視覺回歸。先在本機跑過，比較不會來回等 CI。
+
+Windows 未開啟開發人員模式時無法建立 symlink，相關測試會略過；CI 一律會跑。若 Vitest 所有檔案都報 `Cannot read properties of undefined (reading 'config')`，通常是終端機的磁碟代號是小寫，改用大寫路徑(例如 `cd /d D:\Projects\mochi-bus`)再跑。
 
 ## 程式風格
 

@@ -57,6 +57,17 @@ describe('snapshot D1 write telemetry', () => {
     }]))).toEqual({ rowsWritten: 9, rowsRead: 0, queryCount: 3, durationMs: 12.5 })
   })
 
+  it('ignores the progress lines Wrangler writes to stdout before the JSON result', () => {
+    const result = JSON.stringify([{
+      results: [{ 'Total queries executed': 2, 'Rows read': 3, 'Rows written': 17 }],
+      success: true,
+      meta: { duration: 1.5, rows_read: 3, rows_written: 17 },
+    }], null, 2)
+    const stdout = `├ Checking if file needs uploading\n│\n├ 🌀 Uploading x.sql\n│ 🌀 Uploading complete.\n│\n${result}\n`
+    expect(parseWranglerD1ImportJson(stdout)).toMatchObject({ rowsWritten: 17, rowsRead: 3 })
+    expect(() => parseWranglerD1ImportJson('├ Checking if file needs uploading\n│\n')).toThrow('no JSON result')
+  })
+
   it('captures only the bounded TDX OAuth error code without consuming the response body', async () => {
     const root = mkdtempSync(join(tmpdir(), 'snapshot-tdx-diagnostic-test-'))
     try {

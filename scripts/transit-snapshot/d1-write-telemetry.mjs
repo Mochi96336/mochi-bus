@@ -72,7 +72,7 @@ export function segmentPublisherD1Sql(sql) {
 
 export function parseWranglerD1ImportJson(stdout) {
   const text = Buffer.isBuffer(stdout) ? stdout.toString('utf8') : String(stdout ?? '')
-  const parsed = JSON.parse(text)
+  const parsed = parseTrailingJson(text)
   const entries = Array.isArray(parsed) ? parsed : [parsed]
   if (entries.length === 0) throw new Error('Wrangler D1 import returned no result entries')
 
@@ -92,6 +92,18 @@ export function parseWranglerD1ImportJson(stdout) {
     durationMs += duration
   }
   return Object.freeze({ rowsWritten, rowsRead, queryCount, durationMs })
+}
+
+// 非互動環境下 wrangler 會在 --json 結果前，把上傳進度(├ │)一併寫進 stdout。
+function parseTrailingJson(text) {
+  for (const { index } of text.matchAll(/^[[{]/gm)) {
+    try {
+      return JSON.parse(text.slice(index))
+    } catch {
+      // 這一行不是最終 JSON 的開頭，繼續往下找。
+    }
+  }
+  throw new SyntaxError('Wrangler D1 import returned no JSON result')
 }
 
 function freezeSegment(segment) {

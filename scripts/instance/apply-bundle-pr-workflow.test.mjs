@@ -9,6 +9,7 @@ import {
   runInstanceBundleApplyPrPreflight,
   runInstanceBundleApplyPrWorkflow,
 } from './apply-bundle-pr-workflow.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const BUNDLE_HASH = 'a'.repeat(64)
 const ARTIFACT_HASH = 'b'.repeat(64)
@@ -167,7 +168,7 @@ describe('manual reviewed bundle apply-to-PR workflow', () => {
     })
   })
 
-  test('requires exactly the three regular review evidence files', async () => {
+  test.skipIf(!canCreateSymlinks)('requires exactly the three regular review evidence files', async () => {
     await withWorkspace(async ({ cwd, evidenceDirectory, summaryPath, outputPath }) => {
       const target = await writeEvidence(evidenceDirectory)
       await writeFile(join(evidenceDirectory, 'extra.txt'), 'unexpected', 'utf8')

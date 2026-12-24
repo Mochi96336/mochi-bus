@@ -1,4 +1,3 @@
-// @ts-expect-error Vitest 執行於 Node；應用程式 tsconfig 刻意不載入 Node 全域型別。
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { drawerSizeForTransition } from './drawer-view'

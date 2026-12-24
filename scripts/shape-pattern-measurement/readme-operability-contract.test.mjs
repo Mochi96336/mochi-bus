@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
+import { isWindows } from '../test-support/platform.mjs'
 
 const execFileAsync = promisify(execFile)
 const readme = await readFile('scripts/shape-pattern-measurement/README.md', 'utf8')
@@ -77,9 +78,12 @@ describe('measurement README operability', () => {
       mkdir(join(generatedRoot, 'unrelated-run-a1b2c3')),
     ])
 
-    expect(await findDirectories(measurementRoot, 'raw.tmp-*')).toEqual(['raw.tmp-a1b2c3'])
-    expect(await findDirectories(reportRoot, '.*-*')).toEqual(['.instrumented-safe-run-a1b2c3'])
-    expect(await findDirectories(generatedRoot, 'run-*')).toEqual(['run-a1b2c3'])
+    // Git for Windows 的 find 會先自行展開萬用字元，結果取決於工作目錄；README 對 Windows 另提供 PowerShell 指令。
+    if (!isWindows) {
+      expect(await findDirectories(measurementRoot, 'raw.tmp-*')).toEqual(['raw.tmp-a1b2c3'])
+      expect(await findDirectories(reportRoot, '.*-*')).toEqual(['.instrumented-safe-run-a1b2c3'])
+      expect(await findDirectories(generatedRoot, 'run-*')).toEqual(['run-a1b2c3'])
+    }
 
     expect(readme).toContain("find .tdx-measurement/reports -mindepth 1 -maxdepth 1 -type d -name '.*-*' -print")
     expect(readme).toContain("find .tdx-measurement -mindepth 1 -maxdepth 1 -type d -name 'raw.tmp-*' -print")

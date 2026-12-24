@@ -19,6 +19,7 @@ import {
   readInstanceBundleArtifact,
   verifyInstanceBundleFile,
 } from './verify-bundle.mjs'
+import { canCreateSymlinks } from '../test-support/platform.mjs'
 
 const BASE_MANIFEST = Object.freeze({
   $schema: '../config/instance.schema.json',
@@ -153,7 +154,7 @@ describe('instance bundle artifacts', () => {
     })
   })
 
-  test('refuses an output parent that resolves through a symbolic link', async () => {
+  test.skipIf(!canCreateSymlinks)('refuses an output parent that resolves through a symbolic link', async () => {
     await withWorkspace(async (cwd) => {
       const artifact = await buildArtifact(cwd)
       const outside = await mkdtemp(join(tmpdir(), 'mochi-bundle-outside-'))
@@ -212,7 +213,7 @@ describe('instance bundle artifacts', () => {
     expect(() => parseStrictJson('{"escaped":"a","\\u0065scaped":"b"}')).toThrow('Duplicate JSON object key')
   })
 
-  test('applies pre-read limits and rejects symlink inputs', async () => {
+  test.skipIf(!canCreateSymlinks)('applies pre-read limits and rejects symlink inputs', async () => {
     await withWorkspace(async (cwd) => {
       await writeFile(join(cwd, 'large.json'), '123456789', 'utf8')
       await expect(readInstanceBundleArtifact('large.json', { cwd, maxBytes: 8 })).rejects.toThrow('read limit')

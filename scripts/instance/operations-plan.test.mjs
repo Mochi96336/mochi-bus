@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
   assertOperationCityEnabled,
@@ -36,8 +37,8 @@ describe('instance operations plan', () => {
     expect(resolveOperationsPlanPath({
       cwd: '/repo',
       env: { MOCHI_BUS_OPERATIONS_PLAN: 'custom/operations.json' },
-    })).toBe('/repo/custom/operations.json')
-    expect(readFile).toHaveBeenCalledWith('/repo/custom/operations.json', 'utf8')
+    })).toBe(resolve('/repo/custom/operations.json'))
+    expect(readFile).toHaveBeenCalledWith(resolve('/repo/custom/operations.json'), 'utf8')
     expect(plan.enabledCities).toEqual(['Chiayi', 'Keelung'])
     expect(Object.isFrozen(plan.enabledCities)).toBe(true)
   })

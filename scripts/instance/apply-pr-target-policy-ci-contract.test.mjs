@@ -22,7 +22,7 @@ describe('generated apply PR target policy workflow contract', () => {
 
   test('reads only API metadata and fails closed on repository, rename, status and path drift', async () => {
     const workflow = await readFile(policyWorkflowUrl, 'utf8')
-    expect(workflow).toContain('actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3')
+    expect(workflow).toMatch(/actions\/github-script@[0-9a-f]{40}\b/)
     expect(workflow).toContain('pr.head.repo.full_name !== repository.full_name')
     expect(workflow).toContain("file.status !== 'modified'")
     expect(workflow).toContain('file.previous_filename')

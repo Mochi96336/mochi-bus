@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
   loadOperationalResources,
@@ -48,8 +49,8 @@ describe('instance operational resources', () => {
     const resources = loadOperationalResources({ cwd: '/repo', env: {}, readFile })
 
     expect(readFile.mock.calls.map(([path]) => path)).toEqual([
-      '/repo/.generated/instance/instance-runtime.json',
-      '/repo/.generated/instance/wrangler.instance.jsonc',
+      resolve('/repo/.generated/instance/instance-runtime.json'),
+      resolve('/repo/.generated/instance/wrangler.instance.jsonc'),
     ])
     expect(resources).toEqual({
       instanceId: 'chiayi-bus',

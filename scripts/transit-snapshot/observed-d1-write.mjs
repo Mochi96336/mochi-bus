@@ -60,7 +60,7 @@ export function executePublisherD1File({
     mkdirSync(dirname(outputFile), { recursive: true })
     appendFileSync(outputFile, `${JSON.stringify(record)}\n`, { mode: 0o600 })
     stdout?.write?.(`${JSON.stringify(record)}\n`)
-  } catch {
+  } catch (error) {
     // Observation is deliberately fail-open after a successful remote commit.
     // Never convert metrics parsing/persistence trouble into a publisher retry.
     stderr?.write?.(`${JSON.stringify({
@@ -69,6 +69,7 @@ export function executePublisherD1File({
       city: boundedText(env.SNAPSHOT_D1_OBSERVED_WRITE_CITY, 64),
       windowId: boundedText(env.SNAPSHOT_WINDOW_ID, 160),
       workflowRunId: boundedText(env.GITHUB_RUN_ID, 64),
+      reason: error instanceof SyntaxError ? 'output_not_json' : 'metrics_invalid_or_unpersisted',
     })}\n`)
   }
   return result

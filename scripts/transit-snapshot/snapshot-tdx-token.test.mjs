@@ -9,6 +9,7 @@ import {
   TDX_TOKEN_ENDPOINT,
   writeSnapshotTdxTokenFile,
 } from './snapshot-tdx-token.mjs'
+import { isWindows } from '../test-support/platform.mjs'
 
 const roots = []
 
@@ -49,7 +50,7 @@ describe('snapshot TDX shared token', () => {
     const options = fetchImpl.mock.calls[0]?.[1]
     expect(options?.method).toBe('POST')
     expect(String(options?.body)).toContain('grant_type=client_credentials')
-    expect((await stat(file)).mode & 0o777).toBe(0o600)
+    if (!isWindows) expect((await stat(file)).mode & 0o777).toBe(0o600)
     await expect(readSnapshotTdxTokenFile(file, 1_000_001)).resolves.toMatchObject({
       accessToken: 'access-token-private',
       expiresAt: 4_600_000,
