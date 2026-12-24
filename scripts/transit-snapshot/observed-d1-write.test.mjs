@@ -101,7 +101,7 @@ describe('scheduled observed D1 writes', () => {
         stderr: { write: (value) => warnings.push(String(value)) },
       })
       expect(actual.status).toBe(0)
-      expect(warnings.join('')).toContain('snapshot_d1_observed_write_unavailable')
+      expect(warnings.join('')).toContain('"reason":"output_not_json"')
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
