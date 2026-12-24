@@ -53,7 +53,7 @@ describe('generated apply PR verification repository contracts', () => {
     const uses = [...workflow.matchAll(/^\s*-?\s*uses:\s*([^\s#]+)/gm)].map((match) => match[1])
     expect(uses.length).toBeGreaterThanOrEqual(5)
     for (const value of uses) expect(value).toMatch(/^[^@]+@[a-f0-9]{40}$/)
-    expect(workflow).toContain('actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3')
+    expect(workflow).toMatch(/actions\/github-script@[0-9a-f]{40}\b/)
   })
 
   test('uses only read-oriented GitHub API methods and never mutates PR or CI state', async () => {

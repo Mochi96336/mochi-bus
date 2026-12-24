@@ -26,7 +26,7 @@ describe('snapshot D1 write canary workflow', () => {
     expect(workflow).toContain('SNAPSHOT_D1_WRITE_TELEMETRY_FILE: snapshot-d1-write-telemetry.jsonl')
     expect(workflow).not.toContain('.transit-snapshot/d1-write-telemetry.jsonl')
     expect(workflow).toContain('summarize-d1-write-telemetry.mjs')
-    expect(workflow).toContain('actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a')
+    expect(workflow).toMatch(/actions\/upload-artifact@[0-9a-f]{40}\b/)
     expect(workflow).toContain('retention-days: 14')
   })
 

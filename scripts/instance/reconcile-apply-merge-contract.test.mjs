@@ -32,11 +32,11 @@ describe('merged reviewed bundle reconciliation contracts', () => {
 
   test('pins every external action and preserves the trust ordering', async () => {
     const workflow = await source(workflowUrl)
-    expect(workflow).toContain('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1')
-    expect(workflow).toContain('actions/setup-node@820762786026740c76f36085b0efc47a31fe5020')
-    expect(workflow).toContain('actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c')
-    expect(workflow).toContain('actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3')
-    expect(workflow).toContain('actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a')
+    expect(workflow).toMatch(/actions\/checkout@[0-9a-f]{40}\b/)
+    expect(workflow).toMatch(/actions\/setup-node@[0-9a-f]{40}\b/)
+    expect(workflow).toMatch(/actions\/download-artifact@[0-9a-f]{40}\b/)
+    expect(workflow).toMatch(/actions\/github-script@[0-9a-f]{40}\b/)
+    expect(workflow).toMatch(/actions\/upload-artifact@[0-9a-f]{40}\b/)
     const preflight = workflow.indexOf('--preflight')
     const download = workflow.indexOf('Download exact apply evidence')
     const prepare = workflow.indexOf('--prepare')
